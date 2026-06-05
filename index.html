@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Financeiro · Acompanhamento de Atividades</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F5F4F0;
+    --surface: #FFFFFF;
+    --surface2: #EDECE8;
+    --border: rgba(0,0,0,0.08);
+    --border2: rgba(0,0,0,0.14);
+    --text: #1A1A18;
+    --text2: #6B6B67;
+    --text3: #9E9E99;
+    --accent: #1A1A18;
+
+    --diaria-bg: #E8F0FE; --diaria-text: #1A3A7A;
+    --semanal-bg: #E6F4EA; --semanal-text: #1B5E35;
+    --mensal-bg: #FEF3CD; --mensal-text: #7A4F00;
+
+    --critica-bg: #FDECEA; --critica-text: #8B2020;
+    --alta-bg: #FCE8F3; --alta-text: #7A1A55;
+    --media-bg: #FEF3CD; --media-text: #7A4F00;
+    --baixa-bg: #EDECE8; --baixa-text: #4A4A44;
+
+    --rayssa: #D4E4FA; --rayssa-text: #1A3A7A;
+    --contas: #C9EED8; --contas-text: #1B5E35;
+    --amanda: #FDE8C8; --amanda-text: #7A4000;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border2);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-mark {
+    width: 28px;
+    height: 28px;
+    background: var(--text);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .logo-mark svg { display: block; }
+
+  .header-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+
+  .header-sub {
+    font-size: 12px;
+    color: var(--text3);
+    margin-left: 4px;
+  }
+
+  .header-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+  }
+
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .page-heading {
+    margin-bottom: 2rem;
+  }
+
+  .page-heading h1 {
+    font-size: 26px;
+    font-weight: 300;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  .page-heading h1 strong {
+    font-weight: 500;
+  }
+
+  .page-heading p {
+    font-size: 13px;
+    color: var(--text2);
+    margin-top: 6px;
+  }
+
+  /* Metrics */
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+
+  @media (max-width: 700px) {
+    .metrics { grid-template-columns: repeat(2, 1fr); }
+    .metrics .metric:last-child { grid-column: span 2; }
+  }
+
+  .metric {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    transition: border-color 0.15s;
+  }
+
+  .metric:hover { border-color: var(--border2); }
+
+  .metric-label {
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+
+  .metric-value {
+    font-size: 28px;
+    font-weight: 300;
+    letter-spacing: -0.04em;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .metric-value span {
+    font-size: 13px;
+    color: var(--text3);
+    font-weight: 400;
+    margin-left: 4px;
+  }
+
+  /* Filters */
+  .filters {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+    align-items: center;
+  }
+
+  .filter-group {
+    display: flex;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .filter-group label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0 10px;
+    border-right: 1px solid var(--border);
+    height: 34px;
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+
+  .filter-group select {
+    appearance: none;
+    border: none;
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--text);
+    padding: 0 28px 0 10px;
+    height: 34px;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239E9E99' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    outline: none;
+  }
+
+  .filter-group select:focus { background-color: var(--surface2); }
+
+  .btn-reset {
+    height: 34px;
+    padding: 0 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    color: var(--text2);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .btn-reset:hover {
+    background: var(--surface2);
+    border-color: var(--border2);
+    color: var(--text);
+  }
+
+  /* Table */
+  .table-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .table-scroll { overflow-x: auto; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  thead { position: sticky; top: 56px; z-index: 10; }
+
+  th {
+    background: var(--bg);
+    border-bottom: 1px solid var(--border2);
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.15s;
+  }
+
+  th:hover { color: var(--text); }
+
+  th .sort-icon {
+    display: inline-block;
+    margin-left: 4px;
+    opacity: 0.4;
+    font-size: 10px;
+    transition: opacity 0.15s;
+  }
+
+  th.sorted .sort-icon { opacity: 1; }
+
+  td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    vertical-align: middle;
+  }
+
+  tr:last-child td { border-bottom: none; }
+
+  tbody tr {
+    transition: background 0.1s;
+  }
+
+  tbody tr:hover td { background: var(--bg); }
+
+  /* Person cell */
+  .person-cell { display: flex; align-items: center; gap: 10px; }
+
+  .avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 500;
+    flex-shrink: 0;
+    letter-spacing: 0.02em;
+  }
+
+  .av-r { background: var(--rayssa); color: var(--rayssa-text); }
+  .av-c { background: var(--contas); color: var(--contas-text); }
+  .av-a { background: var(--amanda); color: var(--amanda-text); }
+
+  .person-name { font-weight: 500; font-size: 12px; line-height: 1.3; }
+  .person-role { font-size: 11px; color: var(--text3); line-height: 1.3; }
+
+  /* Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 100px;
+    white-space: nowrap;
+    letter-spacing: 0.01em;
+  }
+
+  .badge-diaria { background: var(--diaria-bg); color: var(--diaria-text); }
+  .badge-semanal { background: var(--semanal-bg); color: var(--semanal-text); }
+  .badge-mensal { background: var(--mensal-bg); color: var(--mensal-text); }
+
+  .badge-critica { background: var(--critica-bg); color: var(--critica-text); }
+  .badge-alta { background: var(--alta-bg); color: var(--alta-text); }
+  .badge-media { background: var(--media-bg); color: var(--media-text); }
+  .badge-baixa { background: var(--baixa-bg); color: var(--baixa-text); }
+
+  /* POP link */
+  .pop-link {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text2);
+    text-decoration: none;
+    padding: 2px 6px;
+    background: var(--surface2);
+    border-radius: 4px;
+    transition: background 0.15s, color 0.15s;
+    white-space: nowrap;
+  }
+
+  .pop-link:hover { background: var(--border2); color: var(--text); }
+
+  .pop-none {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+  }
+
+  /* Empty state */
+  .empty {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--text3);
+    font-size: 13px;
+  }
+
+  .empty strong { display: block; font-size: 15px; color: var(--text2); font-weight: 500; margin-bottom: 6px; }
+
+  /* Result count */
+  .result-count {
+    font-size: 12px;
+    color: var(--text3);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .result-count strong { color: var(--text2); font-weight: 500; }
+
+  /* Activity col max width */
+  td.atividade-col { max-width: 320px; }
+
+  /* People legend */
+  .legend {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text2);
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <div class="logo-mark">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <rect x="1" y="1" width="5" height="5" rx="1" fill="white"/>
+        <rect x="8" y="1" width="5" height="5" rx="1" fill="white" opacity="0.5"/>
+        <rect x="1" y="8" width="5" height="5" rx="1" fill="white" opacity="0.5"/>
+        <rect x="8" y="8" width="5" height="5" rx="1" fill="white" opacity="0.3"/>
+      </svg>
+    </div>
+    <span class="header-title">Colégio Darwin</span>
+    <span class="header-sub">/ Financeiro</span>
+  </div>
+  <span class="header-date" id="headerDate"></span>
+</header>
+
+<main>
+  <div class="page-heading">
+    <h1>Acompanhamento de <strong>atividades</strong></h1>
+    <p>Coordenadora: Simone Borges · 3 colaboradores · 39 atividades mapeadas</p>
+  </div>
+
+  <div class="metrics">
+    <div class="metric">
+      <div class="metric-label">Total</div>
+      <div class="metric-value" id="mTotal">0</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Diárias</div>
+      <div class="metric-value" id="mDiaria">0</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Semanais</div>
+      <div class="metric-value" id="mSemanal">0</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Mensais</div>
+      <div class="metric-value" id="mMensal">0</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Críticas</div>
+      <div class="metric-value" id="mCritica">0</div>
+    </div>
+  </div>
+
+  <div class="filters">
+    <div class="filter-group">
+      <label>Pessoa</label>
+      <select id="filtPessoa" onchange="render()">
+        <option value="">Todas</option>
+        <option value="Rayssa">Rayssa</option>
+        <option value="Contas">Contas a Pagar</option>
+        <option value="Amanda">Amanda</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Frequência</label>
+      <select id="filtFreq" onchange="render()">
+        <option value="">Todas</option>
+        <option value="Diária">Diária</option>
+        <option value="Semanal">Semanal</option>
+        <option value="Mensal">Mensal</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Importância</label>
+      <select id="filtImp" onchange="render()">
+        <option value="">Todas</option>
+        <option value="Crítica">Crítica</option>
+        <option value="Alta">Alta</option>
+        <option value="Média">Média</option>
+        <option value="Baixa">Baixa</option>
+      </select>
+    </div>
+    <button class="btn-reset" onclick="resetFilters()">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+      Limpar filtros
+    </button>
+  </div>
+
+  <div class="result-count" id="resultCount"></div>
+
+  <div class="table-card">
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th onclick="sortBy('pessoa')" id="th-pessoa">Responsável <span class="sort-icon">↕</span></th>
+            <th onclick="sortBy('atividade')" id="th-atividade">Atividade <span class="sort-icon">↕</span></th>
+            <th onclick="sortBy('freq')" id="th-freq">Frequência <span class="sort-icon">↕</span></th>
+            <th onclick="sortBy('imp')" id="th-imp">Importância <span class="sort-icon">↕</span></th>
+            <th>Tempo</th>
+            <th>POP</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<script>
+const DADOS = [
+  { pessoa:"Rayssa", cargo:"Assistente Financeiro", av:"av-r", ini:"RS", atividade:"Atendimento presencial", freq:"Diária", imp:"Alta", tempo:"Dia inteiro (8h+)", pop:"", popUrl:"" },
+  { pessoa:"Rayssa", cargo:"Assistente Financeiro", av:"av-r", ini:"RS", atividade:"Atendimento canais de comunicação", freq:"Diária", imp:"Alta", tempo:"Dia inteiro (8h+)", pop:"", popUrl:"" },
+  { pessoa:"Rayssa", cargo:"Assistente Financeiro", av:"av-r", ini:"RS", atividade:"Conferência de inadimplência", freq:"Diária", imp:"Crítica", tempo:"1–2 horas", pop:"POP-FIN-001", popUrl:"https://docs.google.com/document/d/130yxN79sGrFqBqVMkDG5LHCQYObcwK2tauaaEEBwOTo/edit" },
+  { pessoa:"Rayssa", cargo:"Assistente Financeiro", av:"av-r", ini:"RS", atividade:"Cobrança — contatos", freq:"Semanal", imp:"Crítica", tempo:"1–2 horas", pop:"", popUrl:"" },
+  { pessoa:"Rayssa", cargo:"Assistente Financeiro", av:"av-r", ini:"RS", atividade:"Emissão de cupons (fardamentos)", freq:"Semanal", imp:"Média", tempo:"1–2 horas", pop:"POP-FIN-002", popUrl:"https://docs.google.com/document/d/16sV-mS19n_VQsfGjmzVTkxqfYr6ClmfsOLuWE557noo/edit" },
+  { pessoa:"Rayssa", cargo:"Assistente Financeiro", av:"av-r", ini:"RS", atividade:"Reposição de fardamentos", freq:"Mensal", imp:"Baixa", tempo:"1–2 horas", pop:"", popUrl:"" },
+  { pessoa:"Rayssa", cargo:"Assistente Financeiro", av:"av-r", ini:"RS", atividade:"Fechamento dos caixas", freq:"Mensal", imp:"Baixa", tempo:"1–2 horas", pop:"POP-FIN-003", popUrl:"https://docs.google.com/document/d/13_-e6v6425k86yTKsc2XqLwI3m91MBxTEgSthRxKEEg/edit" },
+
+  { pessoa:"Contas", cargo:"Analista — Contas a Pagar", av:"av-c", ini:"CP", atividade:"Verificação de emails / solicitações", freq:"Diária", imp:"Crítica", tempo:"1–2 horas", pop:"", popUrl:"" },
+  { pessoa:"Contas", cargo:"Analista — Contas a Pagar", av:"av-c", ini:"CP", atividade:"Lançamentos contas a pagar no sistema", freq:"Diária", imp:"Crítica", tempo:"2–4 horas", pop:"POP-FIN-001", popUrl:"https://docs.google.com/document/d/1MQuvXwBnHtvRjM0WTHkd09tCLT5s1t8Uk4yOvGg23m0/edit" },
+  { pessoa:"Contas", cargo:"Analista — Contas a Pagar", av:"av-c", ini:"CP", atividade:"Baixas de pagamentos liquidados", freq:"Diária", imp:"Média", tempo:"2–4 horas", pop:"POP-FIN-003", popUrl:"" },
+  { pessoa:"Contas", cargo:"Analista — Contas a Pagar", av:"av-c", ini:"CP", atividade:"Conciliação bancária", freq:"Diária", imp:"Média", tempo:"2–4 horas", pop:"POP-FIN-004", popUrl:"" },
+  { pessoa:"Contas", cargo:"Analista — Contas a Pagar", av:"av-c", ini:"CP", atividade:"Envio de comprovantes aos departamentos", freq:"Diária", imp:"Baixa", tempo:"< 30 min", pop:"POP-FIN-005", popUrl:"" },
+  { pessoa:"Contas", cargo:"Analista — Contas a Pagar", av:"av-c", ini:"CP", atividade:"Scan de notas entregues fisicamente", freq:"Diária", imp:"Baixa", tempo:"< 30 min", pop:"POP-FIN-006", popUrl:"" },
+  { pessoa:"Contas", cargo:"Analista — Contas a Pagar", av:"av-c", ini:"CP", atividade:"Planejamento contas a pagar da semana", freq:"Semanal", imp:"Crítica", tempo:"Meio dia (4h+)", pop:"POP-FIN-007", popUrl:"" },
+  { pessoa:"Contas", cargo:"Analista — Contas a Pagar", av:"av-c", ini:"CP", atividade:"Lançamentos pagamentos extras", freq:"Semanal", imp:"Crítica", tempo:"1–2 horas", pop:"POP-FIN-008", popUrl:"" },
+  { pessoa:"Contas", cargo:"Analista — Contas a Pagar", av:"av-c", ini:"CP", atividade:"Envio contas extras para aprovação", freq:"Semanal", imp:"Crítica", tempo:"2–4 horas", pop:"POP-FIN-009", popUrl:"" },
+  { pessoa:"Contas", cargo:"Analista — Contas a Pagar", av:"av-c", ini:"CP", atividade:"Envio documentos à contabilidade (NF)", freq:"Mensal", imp:"Crítica", tempo:"2–4 horas", pop:"POP-FIN-0010", popUrl:"" },
+  { pessoa:"Contas", cargo:"Analista — Contas a Pagar", av:"av-c", ini:"CP", atividade:"Pagamento de folha salarial", freq:"Mensal", imp:"Crítica", tempo:"1–2 horas", pop:"POP-FIN-0011", popUrl:"" },
+  { pessoa:"Contas", cargo:"Analista — Contas a Pagar", av:"av-c", ini:"CP", atividade:"Envio documentos contabilidade 1ª quinzena", freq:"Mensal", imp:"Baixa", tempo:"1–2 horas", pop:"POP-FIN-0012", popUrl:"" },
+  { pessoa:"Contas", cargo:"Analista — Contas a Pagar", av:"av-c", ini:"CP", atividade:"Rateio da folha salarial", freq:"Mensal", imp:"Crítica", tempo:"1–2 horas", pop:"", popUrl:"" },
+  { pessoa:"Contas", cargo:"Analista — Contas a Pagar", av:"av-c", ini:"CP", atividade:"Envio comprovantes RJ Sede Sul", freq:"Mensal", imp:"Crítica", tempo:"2–4 horas", pop:"", popUrl:"" },
+  { pessoa:"Contas", cargo:"Analista — Contas a Pagar", av:"av-c", ini:"CP", atividade:"Rateio ISS serviços tomados", freq:"Mensal", imp:"Crítica", tempo:"2–4 horas", pop:"", popUrl:"" },
+  { pessoa:"Contas", cargo:"Analista — Contas a Pagar", av:"av-c", ini:"CP", atividade:"Rateio encargos (INSS / FGTS / IRRF)", freq:"Mensal", imp:"Crítica", tempo:"1–2 horas", pop:"", popUrl:"" },
+  { pessoa:"Contas", cargo:"Analista — Contas a Pagar", av:"av-c", ini:"CP", atividade:"Lançamento repasse Isaac", freq:"Mensal", imp:"Crítica", tempo:"1–2 horas", pop:"", popUrl:"" },
+  { pessoa:"Contas", cargo:"Analista — Contas a Pagar", av:"av-c", ini:"CP", atividade:"Rateio pagamentos benefícios (VA / VT)", freq:"Mensal", imp:"Crítica", tempo:"1–2 horas", pop:"", popUrl:"" },
+
+  { pessoa:"Amanda", cargo:"Analista — Contas a Receber", av:"av-a", ini:"AM", atividade:"Importação e análise de retornos bancários", freq:"Diária", imp:"Média", tempo:"< 30 min", pop:"POP-FIN-00", popUrl:"" },
+  { pessoa:"Amanda", cargo:"Analista — Contas a Receber", av:"av-a", ini:"AM", atividade:"Emissão de material didático", freq:"Diária", imp:"Alta", tempo:"1–2 horas", pop:"POP-FIN-00", popUrl:"" },
+  { pessoa:"Amanda", cargo:"Analista — Contas a Receber", av:"av-a", ini:"AM", atividade:"Faturamento venda de material didático", freq:"Diária", imp:"Alta", tempo:"1–2 horas", pop:"POP-FIN-00", popUrl:"" },
+  { pessoa:"Amanda", cargo:"Analista — Contas a Receber", av:"av-a", ini:"AM", atividade:"Conciliação cartão de crédito (Getnet)", freq:"Diária", imp:"Média", tempo:"1–2 horas", pop:"", popUrl:"" },
+  { pessoa:"Amanda", cargo:"Analista — Contas a Receber", av:"av-a", ini:"AM", atividade:"Lançamentos cartão corporativo", freq:"Diária", imp:"Baixa", tempo:"1–2 horas", pop:"POP-FIN-00", popUrl:"" },
+  { pessoa:"Amanda", cargo:"Analista — Contas a Receber", av:"av-a", ini:"AM", atividade:"Análise % de inadimplência", freq:"Semanal", imp:"Baixa", tempo:"1–2 horas", pop:"", popUrl:"" },
+  { pessoa:"Amanda", cargo:"Analista — Contas a Receber", av:"av-a", ini:"AM", atividade:"Fechamento de caixas", freq:"Semanal", imp:"Média", tempo:"1–2 horas", pop:"", popUrl:"" },
+  { pessoa:"Amanda", cargo:"Analista — Contas a Receber", av:"av-a", ini:"AM", atividade:"Fechamento inadimplência", freq:"Mensal", imp:"Alta", tempo:"1–2 horas", pop:"", popUrl:"" },
+  { pessoa:"Amanda", cargo:"Analista — Contas a Receber", av:"av-a", ini:"AM", atividade:"Faturamento MS Educ (Pós / Graduação)", freq:"Mensal", imp:"Crítica", tempo:"< 30 min", pop:"", popUrl:"" },
+  { pessoa:"Amanda", cargo:"Analista — Contas a Receber", av:"av-a", ini:"AM", atividade:"Fluxo de caixa recebíveis cartão", freq:"Mensal", imp:"Baixa", tempo:"< 30 min", pop:"", popUrl:"" },
+  { pessoa:"Amanda", cargo:"Analista — Contas a Receber", av:"av-a", ini:"AM", atividade:"Conferência repasse Isaac (Ald / DT)", freq:"Mensal", imp:"Baixa", tempo:"1–2 horas", pop:"", popUrl:"" },
+  { pessoa:"Amanda", cargo:"Analista — Contas a Receber", av:"av-a", ini:"AM", atividade:"Baixa lançamentos cartão — fatura", freq:"Mensal", imp:"Baixa", tempo:"1–2 horas", pop:"", popUrl:"" },
+  { pessoa:"Amanda", cargo:"Analista — Contas a Receber", av:"av-a", ini:"AM", atividade:"Remessa cobrança bancária (boletos)", freq:"Mensal", imp:"Alta", tempo:"< 30 min", pop:"POP-FIN-00", popUrl:"" },
+  { pessoa:"Amanda", cargo:"Analista — Contas a Receber", av:"av-a", ini:"AM", atividade:"Faturamento Darwin (Aldeota / DT / Sul / MSM)", freq:"Mensal", imp:"Alta", tempo:"1–2 horas", pop:"POP-FIN-00", popUrl:"" },
+];
+
+const IMP_ORDER = { "Crítica":0, "Alta":1, "Média":2, "Baixa":3 };
+const FREQ_ORDER = { "Diária":0, "Semanal":1, "Mensal":2 };
+
+let sortCol = null;
+let sortDir = 1;
+
+function sortBy(col) {
+  if (sortCol === col) sortDir *= -1;
+  else { sortCol = col; sortDir = 1; }
+  document.querySelectorAll('th').forEach(t => t.classList.remove('sorted'));
+  const th = document.getElementById('th-' + col);
+  if (th) {
+    th.classList.add('sorted');
+    th.querySelector('.sort-icon').textContent = sortDir === 1 ? '↑' : '↓';
+  }
+  render();
+}
+
+function resetFilters() {
+  document.getElementById('filtPessoa').value = '';
+  document.getElementById('filtFreq').value = '';
+  document.getElementById('filtImp').value = '';
+  sortCol = null; sortDir = 1;
+  document.querySelectorAll('th').forEach(t => {
+    t.classList.remove('sorted');
+    if (t.querySelector('.sort-icon')) t.querySelector('.sort-icon').textContent = '↕';
+  });
+  render();
+}
+
+function freqClass(v) {
+  return v === "Diária" ? "badge-diaria" : v === "Semanal" ? "badge-semanal" : "badge-mensal";
+}
+
+function impClass(v) {
+  return v === "Crítica" ? "badge-critica" : v === "Alta" ? "badge-alta" : v === "Média" ? "badge-media" : "badge-baixa";
+}
+
+function render() {
+  const p = document.getElementById('filtPessoa').value;
+  const f = document.getElementById('filtFreq').value;
+  const i = document.getElementById('filtImp').value;
+
+  let filtered = DADOS.filter(d =>
+    (!p || d.pessoa === p) &&
+    (!f || d.freq === f) &&
+    (!i || d.imp === i)
+  );
+
+  if (sortCol) {
+    filtered.sort((a, b) => {
+      let va = a[sortCol], vb = b[sortCol];
+      if (sortCol === 'imp') { va = IMP_ORDER[va]; vb = IMP_ORDER[vb]; }
+      else if (sortCol === 'freq') { va = FREQ_ORDER[va]; vb = FREQ_ORDER[vb]; }
+      if (va < vb) return -sortDir;
+      if (va > vb) return sortDir;
+      return 0;
+    });
+  }
+
+  document.getElementById('mTotal').textContent = filtered.length;
+  document.getElementById('mDiaria').textContent = filtered.filter(d => d.freq === "Diária").length;
+  document.getElementById('mSemanal').textContent = filtered.filter(d => d.freq === "Semanal").length;
+  document.getElementById('mMensal').textContent = filtered.filter(d => d.freq === "Mensal").length;
+  document.getElementById('mCritica').textContent = filtered.filter(d => d.imp === "Crítica").length;
+
+  const total = filtered.length;
+  const rc = document.getElementById('resultCount');
+  rc.innerHTML = total === DADOS.length
+    ? `<strong>${total}</strong> atividades · use os filtros para refinar`
+    : `<strong>${total}</strong> de ${DADOS.length} atividades`;
+
+  const tbody = document.getElementById('tbody');
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" class="empty"><strong>Nenhuma atividade encontrada</strong>Ajuste os filtros acima para ver resultados.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(d => `
+    <tr>
+      <td>
+        <div class="person-cell">
+          <div class="avatar ${d.av}">${d.ini}</div>
+          <div>
+            <div class="person-name">${d.pessoa}</div>
+            <div class="person-role">${d.cargo}</div>
+          </div>
+        </div>
+      </td>
+      <td class="atividade-col">${d.atividade}</td>
+      <td><span class="badge ${freqClass(d.freq)}">${d.freq}</span></td>
+      <td><span class="badge ${impClass(d.imp)}">${d.imp}</span></td>
+      <td style="font-size:12px;color:var(--text2);white-space:nowrap">${d.tempo}</td>
+      <td>${d.pop
+        ? (d.popUrl
+            ? `<a class="pop-link" href="${d.popUrl}" target="_blank" rel="noopener">${d.pop} ↗</a>`
+            : `<span class="pop-link">${d.pop}</span>`)
+        : `<span class="pop-none">—</span>`
+      }</td>
+    </tr>
+  `).join('');
+}
+
+// Header date
+const now = new Date();
+document.getElementById('headerDate').textContent = now.toLocaleDateString('pt-BR', { day:'2-digit', month:'long', year:'numeric' });
+
+render();
+</script>
+</body>
+</html>
